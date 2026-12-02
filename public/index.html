@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Enersave | Energy & Water Monitoring</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div id="authScreen" class="auth-wrap">
+    <div class="auth-card">
+      <div class="brand-mark">⚡</div>
+      <p class="eyebrow">SMART RESOURCE MANAGEMENT</p>
+      <h1>Ener<span>save</span></h1>
+      <p class="muted">Monitor less waste. Build a sustainable tomorrow.</p>
+      <div class="tabs">
+        <button class="tab active" id="loginTab">Login</button>
+        <button class="tab" id="registerTab">Register</button>
+      </div>
+      <form id="authForm">
+        <div id="nameField" class="hidden"><label>Full name</label><input id="name" placeholder="Your name"></div>
+        <label>Email</label><input id="email" type="email" placeholder="you@example.com" required>
+        <label>Password</label><input id="password" type="password" minlength="6" placeholder="Minimum 6 characters" required>
+        <button class="primary full" type="submit" id="authSubmit">Login</button>
+      </form>
+      <p id="authMessage" class="message"></p>
+      <p class="small muted">New registrations receive the Resident role. An administrator can promote team accounts.</p>
+    </div>
+  </div>
+
+  <div id="app" class="app hidden">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark small-mark">⚡</span><span>Ener<strong>save</strong></span></div>
+      <p class="side-label">WORKSPACE</p>
+      <button class="nav active" data-page="dashboard">▦ &nbsp; Dashboard</button>
+      <button class="nav" data-page="readings">＋ &nbsp; Add Reading</button>
+      <button class="nav" data-page="alerts">⚑ &nbsp; Alerts</button>
+      <button class="nav" data-page="targets">◎ &nbsp; Saving Targets</button>
+      <button class="nav" data-page="reports">▤ &nbsp; Reports</button>
+      <div class="side-bottom"><div id="userInfo"></div><button id="logout" class="logout">↪ Log out</button></div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar"><div><p class="eyebrow">ENERGY & WATER MONITORING</p><h2 id="pageTitle">Dashboard</h2></div><div class="status-pill">● System online</div></header>
+
+      <section id="dashboardPage" class="page">
+        <div class="welcome"><div><p class="eyebrow">OVERVIEW</p><h2>Resource overview</h2><p class="muted">Track consumption and make every unit count.</p></div><span class="welcome-icon">✦</span></div>
+        <div class="stats">
+          <article class="stat"><span>⚡ Electricity readings</span><strong id="electricTotal">0</strong><small>Recorded meter values (kWh)</small></article>
+          <article class="stat"><span>💧 Water readings</span><strong id="waterTotal">0</strong><small>Recorded meter values (units)</small></article>
+          <article class="stat"><span>⚑ Open alerts</span><strong id="alertTotal">0</strong><small>Need attention</small></article>
+        </div>
+        <div class="panel chart-panel"><div class="panel-head"><div><p class="eyebrow">CONSUMPTION ANALYTICS</p><h3>Usage trend</h3></div><select id="period"><option value="day">Daily</option><option value="week">Weekly</option><option value="month">Monthly</option></select></div><canvas id="usageChart"></canvas></div>
+        <div class="panel"><div class="panel-head"><div><p class="eyebrow">LATEST ACTIVITY</p><h3>Recent readings</h3></div></div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Building / Unit</th><th>Meter</th><th>Type</th><th>Reading</th></tr></thead><tbody id="recentRows"></tbody></table></div></div>
+      </section>
+
+      <section id="readingsPage" class="page hidden">
+        <div class="panel form-panel"><p class="eyebrow">METER MANAGEMENT</p><h3>Add a meter reading</h3><p class="muted">Enter the cumulative value displayed on the meter.</p>
+          <form id="readingForm" class="form-grid">
+            <div class="wide"><label>Meter</label><select id="meterId" required></select></div>
+            <div><label>Reading value</label><input id="readingValue" type="number" min="0" step="0.01" required></div>
+            <div><label>Reading date</label><input id="readingDate" type="date" required></div>
+            <div class="wide"><button class="primary" type="submit">Save reading</button></div>
+          </form><p id="readingMessage" class="message"></p>
+          <div class="notice">Only Manager and Admin roles can add readings. Residents can view the dashboard.</div>
+        </div>
+      </section>
+
+      <section id="alertsPage" class="page hidden"><div class="panel"><p class="eyebrow">ATTENTION REQUIRED</p><h3>Consumption alerts</h3><div id="alertsList" class="stack"></div></div></section>
+
+      <section id="targetsPage" class="page hidden">
+        <div class="panel form-panel"><p class="eyebrow">SUSTAINABILITY</p><h3>Create a saving target</h3>
+          <form id="targetForm" class="form-grid">
+            <div><label>Building ID</label><input id="targetBuilding" type="number" min="1" required placeholder="e.g. 1"></div>
+            <div><label>Utility</label><select id="targetUtility"><option value="electricity">Electricity</option><option value="water">Water</option></select></div>
+            <div><label>Target value</label><input id="targetValue" type="number" min="0.01" step="0.01" required></div>
+            <div><label>Period</label><select id="targetPeriod"><option value="monthly">Monthly</option><option value="yearly">Yearly</option></select></div>
+            <div><label>Start date</label><input id="targetStart" type="date" required></div>
+            <div><label>End date</label><input id="targetEnd" type="date" required></div>
+            <div class="wide"><button class="primary">Save target</button></div>
+          </form><p id="targetMessage" class="message"></p>
+        </div>
+        <div class="panel"><h3>Saved targets</h3><div id="targetsList" class="stack"></div></div>
+      </section>
+
+      <section id="reportsPage" class="page hidden"><div class="panel"><div class="panel-head"><div><p class="eyebrow">DATA EXPORT</p><h3>Usage report</h3></div><button class="primary" id="exportCsv">Export CSV</button></div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Building</th><th>Unit</th><th>Meter</th><th>Utility</th><th>Reading</th></tr></thead><tbody id="reportRows"></tbody></table></div></div></section>
+    </main>
+  </div>
+  <div id="toast" class="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
